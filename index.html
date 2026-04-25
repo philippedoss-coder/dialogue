@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dialogue — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #F4F1EA;
+    --bg-surface: #FFFFFF;
+    --bg-secondary: #F1EFE8;
+    --bg-tertiary: #FAF8F2;
+    --bg-info: #E6F1FB;
+    --bg-success: #E1F5EE;
+    --bg-warning: #FAEEDA;
+    --bg-danger: #FCEBEB;
+    --text-primary: #1F1E1B;
+    --text-secondary: #5F5E5A;
+    --text-tertiary: #888780;
+    --text-info: #0C447C;
+    --text-success: #085041;
+    --text-warning: #633806;
+    --text-danger: #791F1F;
+    --border-tertiary: rgba(31, 30, 27, 0.12);
+    --border-secondary: rgba(31, 30, 27, 0.22);
+    --accent: #1F1E1B;
+    --green: #1D9E75;
+    --green-deep: #0F6E56;
+    --amber: #EF9F27;
+    --amber-deep: #854F0B;
+    --red: #E24B4A;
+    --red-deep: #A32D2D;
+    --blue: #378ADD;
+    --pink: #D4537E;
+    --coral: #D85A30;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* ====== HEADER ====== */
+  .site-header {
+    background: var(--bg-canvas);
+    border-bottom: 0.5px solid var(--border-tertiary);
+    padding: 16px 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background: rgba(244, 241, 234, 0.92);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    position: relative;
+  }
+
+  .brand-mark::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--bg-canvas);
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-name em {
+    font-style: italic;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .header-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ====== INTRO ====== */
+  .intro {
+    max-width: 720px;
+    margin: 64px auto 48px;
+    padding: 0 32px;
+  }
+
+  .intro-eyebrow {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+  }
+
+  .intro h1 {
+    font-family: var(--font-display);
+    font-size: 44px;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  .intro h1 em {
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .intro p {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 580px;
+  }
+
+  .intro p + p {
+    margin-top: 14px;
+  }
+
+  /* ====== TOC ====== */
+  .toc {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+  }
+
+  .toc-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+
+  .toc-link:hover {
+    border-color: var(--border-secondary);
+    transform: translateY(-1px);
+  }
+
+  .toc-num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+
+  .toc-title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ====== SCREEN BLOCK ====== */
+  .screen-section {
+    max-width: 1200px;
+    margin: 0 auto 96px;
+    padding: 0 32px;
+  }
+
+  .screen-header {
+    max-width: 720px;
+    margin-bottom: 28px;
+  }
+
+  .screen-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .screen-num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    letter-spacing: -0.02em;
+  }
+
+  .screen-tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: 100px;
+  }
+
+  .screen-title {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-bottom: 12px;
+  }
+
+  .screen-desc {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .screen-frame {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-xl);
+    border: 0.5px solid var(--border-tertiary);
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  .screen-chrome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px 16px;
+  }
+
+  .chrome-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-secondary);
+  }
+
+  .chrome-url {
+    flex: 1;
+    margin-left: 12px;
+    padding: 4px 12px;
+    background: var(--bg-secondary);
+    border-radius: 100px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .screen-canvas {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    border: 0.5px solid var(--border-tertiary);
+  }
+
+  /* ====== UI primitives inside screens ====== */
+  button.btn {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    background: transparent;
+    color: var(--text-primary);
+    border: 0.5px solid var(--border-secondary);
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  button.btn:hover { background: var(--bg-secondary); }
+
+  button.btn-primary {
+    background: var(--text-primary);
+    color: var(--bg-surface);
+    border: none;
+    padding: 10px 20px;
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  button.btn-primary:hover { opacity: 0.9; background: var(--text-primary); }
+
+  button.btn-danger {
+    background: var(--bg-danger);
+    color: var(--text-danger);
+    border-color: rgba(162, 45, 45, 0.2);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+  }
+
+  .pill-success { background: var(--bg-success); color: var(--text-success); }
+  .pill-warning { background: var(--bg-warning); color: var(--text-warning); }
+  .pill-danger { background: var(--bg-danger); color: var(--text-danger); }
+  .pill-info { background: var(--bg-info); color: var(--text-info); }
+
+  .eyebrow-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* ====== Screen 1: Selection ====== */
+  .s1-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+
+  .s1-h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .s1-sub {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .s1-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .s1-filter {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 0.5px solid var(--border-tertiary);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+
+  .s1-filter.active {
+    background: var(--text-primary);
+    color: var(--bg-surface);
+    border-color: var(--text-primary);
+  }
+
+  .s1-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .s1-card {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    transition: border-color 0.15s;
+  }
+
+  .s1-card:hover { border-color: var(--border-secondary); }
+
+  .s1-card.recommended { border: 2px solid var(--text-primary); }
+
+  .s1-card-title {
+    font-weight: 500;
+    font-size: 15px;
+    margin: 4px 0 6px;
+  }
+
+  .s1-card-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .s1-card-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+
+  .s1-card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .s1-tag {
+    background: var(--bg-secondary);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+  }
+
+  /* ====== Screen 2: Briefing ====== */
+  .s2-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .s2-card {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+
+  .s2-card .eyebrow-label {
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .s2-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-info);
+    color: var(--text-info);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .avatar-lg { width: 96px; height: 96px; font-size: 28px; }
+  .avatar-xl { width: 112px; height: 112px; font-size: 32px; }
+
+  .s2-tbl {
+    width: 100%;
+    font-size: 13px;
+  }
+
+  .s2-tbl td {
+    padding: 5px 0;
+    vertical-align: top;
+  }
+
+  .s2-tbl td:first-child { color: var(--text-secondary); }
+  .s2-tbl td:last-child { text-align: right; }
+
+  .s2-facts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .s2-facts li {
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .s2-facts li::before {
+    content: '·';
+    position: absolute;
+    left: 4px;
+    top: -2px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+  }
+
+  .s2-objectives {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .s2-obj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .s2-obj {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .s2-obj-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
+  .s2-obj-title { font-weight: 500; font-size: 14px; }
+
+  .s2-obj-sub { font-size: 12px; color: var(--text-secondary); }
+
+  .s2-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .s2-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .s2-meta strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* ====== Screen 3 (live) ====== */
+  .s3-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .s3-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .s3-grid-with-coach {
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    gap: 12px;
+  }
+
+  .s3-grid-no-coach {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 12px;
+  }
+
+  .s3-side {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  .avatar-rings {
+    margin: 8px auto 16px;
+    position: relative;
+    width: fit-content;
+  }
+
+  .avatar-rings::before, .avatar-rings::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    pointer-events: none;
+  }
+
+  .avatar-rings::before { inset: -10px; opacity: 0.4; }
+  .avatar-rings::after { inset: -22px; opacity: 0.15; }
+
+  .s3-name { font-weight: 500; font-size: 15px; margin-bottom: 2px; }
+  .s3-name-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; }
+
+  .emo-block {
+    text-align: left;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--border-tertiary);
+  }
+
+  .emo-row { margin-bottom: 10px; }
+
+  .emo-row-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .emo-row-meta span:last-child { color: var(--text-secondary); }
+
+  .bar {
+    height: 4px;
+    background: var(--bg-secondary);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .bar-fill.green { background: var(--green); }
+  .bar-fill.coral { background: var(--coral); }
+  .bar-fill.pink { background: var(--pink); }
+  .bar-fill.amber { background: var(--amber); }
+  .bar-fill.red { background: var(--red); }
+
+  .emo-note {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 14px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .s3-center {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .s3-center-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .s3-center-note {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-style: italic;
+  }
+
+  .turn { margin-bottom: 18px; }
+
+  .turn-meta { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+
+  .turn-text { font-size: 14px; line-height: 1.65; }
+
+  .turn-other .turn-text { color: var(--text-secondary); }
+
+  .turn-typing { color: var(--text-tertiary); font-style: italic; }
+
+  .turn-live-tag { color: var(--green); font-style: normal; }
+
+  .conv-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--border-tertiary);
+  }
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+  }
+
+  .waveform span {
+    width: 3px;
+    background: var(--text-tertiary);
+    border-radius: 1px;
+  }
+
+  .conv-mic-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  /* Screen 3a — coach panel */
+  .s3-coach {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 20px 16px;
+  }
+
+  .coach-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .coach-active-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .coach-skills { margin-bottom: 14px; }
+
+  .coach-skill-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  .coach-skill-row .dots-active { color: var(--green-deep); font-weight: 500; }
+  .coach-skill-row .dots-inactive { color: var(--text-tertiary); }
+
+  .coach-tip {
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .coach-tip-good { background: var(--bg-success); }
+  .coach-tip-warn { background: var(--bg-warning); }
+
+  .coach-tip-label {
+    font-size: 11px;
+    margin-bottom: 2px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .coach-tip-good .coach-tip-label { color: var(--text-success); }
+  .coach-tip-warn .coach-tip-label { color: var(--text-warning); }
+
+  .coach-tip-text {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .coach-tip-good .coach-tip-text { color: var(--text-success); }
+  .coach-tip-warn .coach-tip-text { color: var(--text-warning); }
+
+  /* ====== Screen 4 (debrief) ====== */
+  .s4-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .s4-title-block .eyebrow-label {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .s4-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .s4-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .s4-score-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+  }
+
+  .s4-score-num {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 6px 0 14px;
+  }
+
+  .s4-score-num .num {
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .s4-score-num .out {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .s4-score-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .s4-skill-card {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+
+  .skill-row { margin-bottom: 12px; }
+  .skill-row:last-child { margin-bottom: 0; }
+
+  .skill-row-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .skill-num.green { color: var(--green-deep); font-weight: 500; }
+  .skill-num.amber { color: var(--amber-deep); font-weight: 500; }
+  .skill-num.red { color: var(--red-deep); font-weight: 500; }
+
+  .skill-bar {
+    height: 6px;
+    background: var(--bg-secondary);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .timeline-card {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .timeline-track {
+    position: relative;
+    height: 110px;
+    margin: 16px 0 8px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--bg-secondary);
+    transform: translateY(-50%);
+  }
+
+  .timeline-event {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .timeline-event .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-surface);
+  }
+
+  .timeline-event .dot.green { background: var(--green); }
+  .timeline-event .dot.amber { background: var(--amber); }
+  .timeline-event .dot.red { background: var(--red); }
+  .timeline-event .dot.neutral { background: var(--bg-secondary); border-color: var(--border-tertiary); }
+
+  .timeline-event .label {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .timeline-event .label.green { color: var(--green-deep); }
+  .timeline-event .label.amber { color: var(--amber-deep); }
+  .timeline-event .label.red { color: var(--red-deep); }
+
+  .timeline-event .time {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .timeline-legend {
+    display: flex;
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 0.5px solid var(--border-tertiary);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .timeline-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .blindspots {
+    background: var(--bg-info);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+  }
+
+  .blindspots .eyebrow-label {
+    color: var(--text-info);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .blindspots-text {
+    font-size: 13px;
+    color: var(--text-info);
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+
+  .blindspots-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--text-info);
+  }
+
+  .moment-card {
+    background: var(--bg-surface);
+    border: 0.5px solid var(--border-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    margin-bottom: 12px;
+  }
+
+  .moment-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .moment-meta-time { font-size: 12px; color: var(--text-secondary); }
+
+  .moment-quote {
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    padding: 6px 0 6px 14px;
+    border-left: 2px solid;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .moment-quote.green { border-color: var(--green); }
+  .moment-quote.amber { border-color: var(--amber); }
+  .moment-quote.red { border-color: var(--red); }
+
+  .moment-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  .moment-suggestion {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+
+  .moment-suggestion .eyebrow-label {
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .moment-suggestion-text {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  /* ====== FOOTER ====== */
+  .site-footer {
+    max-width: 720px;
+    margin: 64px auto 0;
+    padding: 32px;
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    border-top: 0.5px solid var(--border-tertiary);
+  }
+
+  .site-footer p + p { margin-top: 6px; }
+
+  /* ====== Mobile ====== */
+  @media (max-width: 900px) {
+    .intro h1 { font-size: 32px; }
+    .screen-title { font-size: 22px; }
+    .s3-grid-with-coach, .s3-grid-no-coach { grid-template-columns: 1fr; }
+    .s2-row, .s4-row, .s1-grid { grid-template-columns: 1fr; }
+    .screen-canvas { padding: 18px; }
+    .timeline-event .label { font-size: 10px; }
+  }
+
+  @media (max-width: 600px) {
+    .site-header { padding: 12px 18px; }
+    .intro { padding: 0 18px; margin-top: 36px; }
+    .toc, .screen-section { padding: 0 18px; }
+    .screen-frame { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">Dialogue</div>
+    </div>
+    <div class="header-meta">Prototype · v0.1</div>
+  </div>
+</header>
+
+<section class="intro">
+  <p class="intro-eyebrow">Prototype d'écrans · Avril 2026</p>
+  <h1>Pratiquer les conversations <em>difficiles</em>, en immersion vocale.</h1>
+  <p>Un environnement où les employés pratiquent des conversations difficiles avec un interlocuteur incarné par une IA, puis reçoivent une rétroaction approfondie ancrée dans une grille de compétences rigoureuse.</p>
+  <p>Cinq écrans-clés sont présentés ici dans l'ordre du parcours utilisateur. Ce sont des maquettes destinées à supporter une conversation avec des parties prenantes — pas une application fonctionnelle.</p>
+</section>
+
+<nav class="toc">
+  <a href="#s1" class="toc-link">
+    <span class="toc-num">i.</span>
+    <span class="toc-title">Sélection</span>
+  </a>
+  <a href="#s2" class="toc-link">
+    <span class="toc-num">ii.</span>
+    <span class="toc-title">Briefing</span>
+  </a>
+  <a href="#s3a" class="toc-link">
+    <span class="toc-num">iii.a</span>
+    <span class="toc-title">Session live · avec coach</span>
+  </a>
+  <a href="#s3b" class="toc-link">
+    <span class="toc-num">iii.b</span>
+    <span class="toc-title">Session live · sans coach</span>
+  </a>
+  <a href="#s4" class="toc-link">
+    <span class="toc-num">iv.</span>
+    <span class="toc-title">Debrief</span>
+  </a>
+</nav>
+
+<!-- ============== SCREEN 1 ============== -->
+<section class="screen-section" id="s1">
+  <div class="screen-header">
+    <div class="screen-eyebrow">
+      <span class="screen-num">i.</span>
+      <span class="screen-tag">Sélection</span>
+    </div>
+    <h2 class="screen-title">L'utilisateur choisit son prochain entraînement.</h2>
+    <p class="screen-desc">Bibliothèque de scénarios filtrables, recommandations personnalisées selon les compétences à développer, balisage clair de la difficulté et des compétences ciblées.</p>
+  </div>
+  <div class="screen-frame">
+    <div class="screen-chrome">
+      <span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span>
+      <span class="chrome-url">dialogue.app / scenarios</span>
+    </div>
+    <div class="screen-canvas">
+
+      <div class="s1-header">
+        <div class="s1-h2">Choisis ta prochaine pratique</div>
+      </div>
+      <div class="s1-sub">12 scénarios disponibles · 3 recommandés pour toi</div>
+
+      <div class="s1-filters">
+        <button class="s1-filter active">Tous</button>
+        <button class="s1-filter">Feedback correctif</button>
+        <button class="s1-filter">Annonces difficiles</button>
+        <button class="s1-filter">Conflits interpersonnels</button>
+        <button class="s1-filter">Plaintes &amp; allégations</button>
+      </div>
+
+      <div class="s1-grid">
+
+        <div class="s1-card recommended">
+          <span class="pill pill-info">Recommandé pour toi</span>
+          <div class="s1-card-title">Recadrer un sous-performant chronique</div>
+          <div class="s1-card-desc">Marc, analyste senior, accumule les retards depuis 4 mois. Tu dois aborder le sujet sans rompre le lien.</div>
+          <div class="s1-card-meta">
+            <span>· Difficulté : intermédiaire</span>
+            <span>· 12-15 min</span>
+          </div>
+          <div class="s1-card-tags">
+            <span class="s1-tag">Écoute active</span>
+            <span class="s1-tag">Ancrage factuel</span>
+            <span class="s1-tag">Recadrage</span>
+          </div>
+        </div>
+
+        <div class="s1-card">
+          <div class="s1-card-title">Refuser une promotion attendue</div>
+          <div class="s1-card-desc">Sophie postule pour un poste qu'elle convoite depuis 2 ans. Tu sais qu'elle ne l'aura pas. Annonce-le.</div>
+          <div class="s1-card-meta">
+            <span>· Difficulté : avancée</span>
+            <span>· 10-12 min</span>
+          </div>
+          <div class="s1-card-tags">
+            <span class="s1-tag">Gestion émotionnelle</span>
+            <span class="s1-tag">Clarté</span>
+          </div>
+        </div>
+
+        <div class="s1-card">
+          <div class="s1-card-title">Recevoir une plainte de harcèlement</div>
+          <div class="s1-card-desc">Une employée vient te confier une situation délicate impliquant un collègue. Premier contact.</div>
+          <div class="s1-card-meta">
+            <span>· Difficulté : avancée</span>
+            <span>· 15-18 min</span>
+          </div>
+          <div class="s1-card-tags">
+            <span class="s1-tag">Écoute active</span>
+            <span class="s1-tag">Posture neutre</span>
+          </div>
+        </div>
+
+        <div class="s1-card">
+          <div class="s1-card-title">Médier un conflit entre deux pairs</div>
+          <div class="s1-card-desc">Deux membres de ton équipe ne se parlent plus depuis 3 semaines. Rencontre triangulée.</div>
+          <div class="s1-card-meta">
+            <span>· Difficulté : intermédiaire</span>
+            <span>· 18-22 min</span>
+          </div>
+          <div class="s1-card-tags">
+            <span class="s1-tag">Médiation</span>
+            <span class="s1-tag">Reformulation</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SCREEN 2 ============== -->
+<section class="screen-section" id="s2">
+  <div class="screen-header">
+    <div class="screen-eyebrow">
+      <span class="screen-num">ii.</span>
+      <span class="screen-tag">Briefing</span>
+    </div>
+    <h2 class="screen-title">Avant de plonger, on s'imprègne du contexte.</h2>
+    <p class="screen-desc">Profil de l'interlocuteur, faits objectifs disponibles, objectifs pédagogiques de la session. Cet écran signale le sérieux du dispositif et calibre les attentes.</p>
+  </div>
+  <div class="screen-frame">
+    <div class="screen-chrome">
+      <span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span>
+      <span class="chrome-url">dialogue.app / scenarios / sous-performant-chronique / brief</span>
+    </div>
+    <div class="screen-canvas">
+
+      <div class="s4-header">
+        <div class="s4-title-block">
+          <span class="eyebrow-label">Briefing</span>
+          <div class="s4-title">Recadrer un sous-performant chronique</div>
+        </div>
+      </div>
+      <div class="s1-sub">Tu es directeur de service. La conversation avec Marc est planifiée maintenant. Prends 2 minutes pour t'imprégner du contexte.</div>
+
+      <div class="s2-row">
+        <div class="s2-card">
+          <span class="eyebrow-label">Ton interlocuteur</span>
+          <div class="s2-person">
+            <div class="avatar">MT</div>
+            <div>
+              <div style="font-weight: 500; font-size: 15px;">Marc Tremblay</div>
+              <div style="font-size: 13px; color: var(--text-secondary);">Analyste senior · 8 ans en poste</div>
+            </div>
+          </div>
+          <table class="s2-tbl">
+            <tr><td>Tempérament</td><td>Réservé, fier</td></tr>
+            <tr><td>Réaction probable</td><td>Justification, repli</td></tr>
+            <tr><td>Vie perso</td><td>Père récemment hospitalisé</td></tr>
+          </table>
+        </div>
+
+        <div class="s2-card">
+          <span class="eyebrow-label">Les faits</span>
+          <ul class="s2-facts">
+            <li>3 livrables en retard sur 4 mois</li>
+            <li>2 absences non justifiées</li>
+            <li>Tensions signalées par 2 collègues</li>
+            <li>Aucune rencontre 1-1 depuis 6 mois</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="s2-objectives">
+        <span class="eyebrow-label">Objectifs pédagogiques</span>
+        <div class="s2-obj-grid">
+          <div class="s2-obj">
+            <div class="s2-obj-dot"></div>
+            <div>
+              <div class="s2-obj-title">Ancrage factuel</div>
+              <div class="s2-obj-sub">Sans glisser dans le jugement</div>
+            </div>
+          </div>
+          <div class="s2-obj">
+            <div class="s2-obj-dot"></div>
+            <div>
+              <div class="s2-obj-title">Maintien du lien</div>
+              <div class="s2-obj-sub">Malgré la fermeté du message</div>
+            </div>
+          </div>
+          <div class="s2-obj">
+            <div class="s2-obj-dot"></div>
+            <div>
+              <div class="s2-obj-title">Co-construction</div>
+              <div class="s2-obj-sub">D'un plan d'action concret</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s2-footer">
+        <div class="s2-meta">
+          <span>· Modalité : <strong>Vocale</strong></span>
+          <span>· Durée prévue : 12-15 min</span>
+        </div>
+        <button class="btn btn-primary">Démarrer la session →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SCREEN 3a — WITH COACH ============== -->
+<section class="screen-section" id="s3a">
+  <div class="screen-header">
+    <div class="screen-eyebrow">
+      <span class="screen-num">iii.a</span>
+      <span class="screen-tag">Session live · avec coach</span>
+    </div>
+    <h2 class="screen-title">Variante 1 — la rétroaction est offerte en temps réel.</h2>
+    <p class="screen-desc">Un panneau de coach silencieux s'illumine subtilement à mesure que l'utilisateur progresse dans les compétences ciblées. Plus rassurant, plus immédiat — mais peut interférer avec le flux naturel de la conversation.</p>
+  </div>
+  <div class="screen-frame">
+    <div class="screen-chrome">
+      <span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span>
+      <span class="chrome-url">dialogue.app / sessions / live</span>
+    </div>
+    <div class="screen-canvas">
+
+      <div class="s3-header">
+        <div class="s3-status">
+          <span class="live-dot"></span>
+          <span>En session · 04:32</span>
+        </div>
+      </div>
+
+      <div class="s3-grid-with-coach">
+
+        <div class="s3-side">
+          <div class="avatar-rings">
+            <div class="avatar avatar-lg">MT</div>
+          </div>
+          <div class="s3-name">Marc Tremblay</div>
+          <div class="s3-name-sub">parle…</div>
+
+          <div class="emo-block">
+            <span class="eyebrow-label" style="display: block; margin-bottom: 10px;">État perçu</span>
+            <div class="emo-row">
+              <div class="emo-row-meta"><span>Ouverture</span><span>42 %</span></div>
+              <div class="bar"><div class="bar-fill green" style="width: 42%;"></div></div>
+            </div>
+            <div class="emo-row">
+              <div class="emo-row-meta"><span>Défensive</span><span>68 %</span></div>
+              <div class="bar"><div class="bar-fill coral" style="width: 68%;"></div></div>
+            </div>
+            <div class="emo-row">
+              <div class="emo-row-meta"><span>Détresse</span><span>24 %</span></div>
+              <div class="bar"><div class="bar-fill pink" style="width: 24%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s3-center">
+          <div class="s3-center-header">
+            <span class="eyebrow-label">Transcript en cours</span>
+          </div>
+
+          <div style="flex: 1;">
+            <div class="turn turn-other">
+              <div class="turn-meta">TOI · 03:48</div>
+              <div class="turn-text">Marc, je t'ai demandé de venir parce que je tiens à comprendre ce qui se passe pour toi en ce moment.</div>
+            </div>
+
+            <div class="turn turn-other">
+              <div class="turn-meta">MARC · 03:58</div>
+              <div class="turn-text">Écoute, j'ai eu des semaines compliquées, mais je tiens mes dossiers. Je vois pas où tu veux en venir là.</div>
+            </div>
+
+            <div class="turn">
+              <div class="turn-meta">TOI · 04:18</div>
+              <div class="turn-text">J'entends que c'est lourd en ce moment. Je vais te partager des observations factuelles, et j'aimerais qu'on regarde ça ensemble.</div>
+            </div>
+
+            <div class="turn">
+              <div class="turn-meta">MARC · 04:30 <span class="turn-live-tag">— en cours…</span></div>
+              <div class="turn-text turn-typing">Vas-y, dis-moi ce que tu as à me dire…</div>
+            </div>
+          </div>
+
+          <div class="conv-controls">
+            <div class="waveform">
+              <span style="height: 8px;"></span>
+              <span style="height: 14px;"></span>
+              <span style="height: 18px;"></span>
+              <span style="height: 12px;"></span>
+              <span style="height: 16px;"></span>
+              <span style="height: 8px;"></span>
+              <span style="height: 14px;"></span>
+            </div>
+            <span class="conv-mic-label">Micro actif</span>
+            <button class="btn">Pause</button>
+            <button class="btn btn-danger">Terminer</button>
+          </div>
+        </div>
+
+        <div class="s3-coach">
+          <div class="coach-header">
+            <span class="eyebrow-label">Coach silencieux</span>
+            <div class="coach-active-dot"></div>
+          </div>
+
+          <div class="coach-skills">
+            <div class="coach-skill-row"><span>Écoute active</span><span class="dots-active">●●●○</span></div>
+            <div class="coach-skill-row"><span>Ancrage factuel</span><span class="dots-inactive">●●○○</span></div>
+            <div class="coach-skill-row"><span>Gestion émotionnelle</span><span class="dots-active">●●●●</span></div>
+            <div class="coach-skill-row"><span>Reformulation</span><span class="dots-inactive">●○○○</span></div>
+            <div class="coach-skill-row"><span>Co-construction</span><span class="dots-inactive">○○○○</span></div>
+          </div>
+
+          <div class="coach-tip coach-tip-good">
+            <div class="coach-tip-label">Bien</div>
+            <div class="coach-tip-text">Tu as nommé l'émotion de Marc avant de pousser ton propos.</div>
+          </div>
+
+          <div class="coach-tip coach-tip-warn">
+            <div class="coach-tip-label">À surveiller</div>
+            <div class="coach-tip-text">Annonce tes faits avant qu'il ne se ferme davantage.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SCREEN 3b — WITHOUT COACH ============== -->
+<section class="screen-section" id="s3b">
+  <div class="screen-header">
+    <div class="screen-eyebrow">
+      <span class="screen-num">iii.b</span>
+      <span class="screen-tag">Session live · sans coach</span>
+    </div>
+    <h2 class="screen-title">Variante 2 — l'utilisateur est seul avec son interlocuteur.</h2>
+    <p class="screen-desc">L'état émotionnel perçu de Marc reste affiché (équivalent du langage non-verbal en vrai), mais aucune rétroaction sur la performance pendant la session. Tout le travail réflexif est concentré dans le debrief.</p>
+  </div>
+  <div class="screen-frame">
+    <div class="screen-chrome">
+      <span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span>
+      <span class="chrome-url">dialogue.app / sessions / live</span>
+    </div>
+    <div class="screen-canvas">
+
+      <div class="s3-header">
+        <div class="s3-status">
+          <span class="live-dot"></span>
+          <span>En session · 04:32</span>
+        </div>
+      </div>
+
+      <div class="s3-grid-no-coach">
+
+        <div class="s3-side">
+          <div class="avatar-rings">
+            <div class="avatar avatar-xl">MT</div>
+          </div>
+          <div class="s3-name">Marc Tremblay</div>
+          <div class="s3-name-sub">parle…</div>
+
+          <div class="emo-block">
+            <span class="eyebrow-label" style="display: block; margin-bottom: 10px;">État perçu</span>
+            <div class="emo-row">
+              <div class="emo-row-meta"><span>Ouverture</span><span>42 %</span></div>
+              <div class="bar"><div class="bar-fill green" style="width: 42%;"></div></div>
+            </div>
+            <div class="emo-row">
+              <div class="emo-row-meta"><span>Défensive</span><span>68 %</span></div>
+              <div class="bar"><div class="bar-fill coral" style="width: 68%;"></div></div>
+            </div>
+            <div class="emo-row">
+              <div class="emo-row-meta"><span>Détresse</span><span>24 %</span></div>
+              <div class="bar"><div class="bar-fill pink" style="width: 24%;"></div></div>
+            </div>
+            <div class="emo-note">Lecture des signaux verbaux et paraverbaux. Pas une évaluation de ta performance.</div>
+          </div>
+        </div>
+
+        <div class="s3-center">
+          <div class="s3-center-header">
+            <span class="eyebrow-label">Transcript en cours</span>
+            <span class="s3-center-note">Tu seras seul avec Marc · le debrief vient après</span>
+          </div>
+
+          <div style="flex: 1;">
+            <div class="turn turn-other">
+              <div class="turn-meta">TOI · 03:48</div>
+              <div class="turn-text">Marc, je t'ai demandé de venir parce que je tiens à comprendre ce qui se passe pour toi en ce moment.</div>
+            </div>
+
+            <div class="turn turn-other">
+              <div class="turn-meta">MARC · 03:58</div>
+              <div class="turn-text">Écoute, j'ai eu des semaines compliquées, mais je tiens mes dossiers. Je vois pas où tu veux en venir là.</div>
+            </div>
+
+            <div class="turn">
+              <div class="turn-meta">TOI · 04:18</div>
+              <div class="turn-text">J'entends que c'est lourd en ce moment. Je vais te partager des observations factuelles, et j'aimerais qu'on regarde ça ensemble.</div>
+            </div>
+
+            <div class="turn">
+              <div class="turn-meta">MARC · 04:30 <span class="turn-live-tag">— en cours…</span></div>
+              <div class="turn-text turn-typing">Vas-y, dis-moi ce que tu as à me dire…</div>
+            </div>
+          </div>
+
+          <div class="conv-controls">
+            <div class="waveform">
+              <span style="height: 8px;"></span>
+              <span style="height: 14px;"></span>
+              <span style="height: 18px;"></span>
+              <span style="height: 12px;"></span>
+              <span style="height: 16px;"></span>
+              <span style="height: 8px;"></span>
+              <span style="height: 14px;"></span>
+            </div>
+            <span class="conv-mic-label">Micro actif</span>
+            <button class="btn">Pause</button>
+            <button class="btn btn-danger">Terminer</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SCREEN 4 — DEBRIEF ============== -->
+<section class="screen-section" id="s4">
+  <div class="screen-header">
+    <div class="screen-eyebrow">
+      <span class="screen-num">iv.</span>
+      <span class="screen-tag">Debrief</span>
+    </div>
+    <h2 class="screen-title">L'apprentissage prend forme.</h2>
+    <p class="screen-desc">Score global, profil par compétence, trajectoire visuelle de la conversation, angles morts détectés, et extraits-clés annotés avec reformulations alternatives.</p>
+  </div>
+  <div class="screen-frame">
+    <div class="screen-chrome">
+      <span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span>
+      <span class="chrome-url">dialogue.app / sessions / 1183 / debrief</span>
+    </div>
+    <div class="screen-canvas">
+
+      <div class="s4-header">
+        <div class="s4-title-block">
+          <span class="eyebrow-label">Debrief · 14 min 22 s</span>
+          <div class="s4-title">Recadrer un sous-performant chronique</div>
+        </div>
+      </div>
+
+      <div class="s4-row">
+        <div class="s4-score-card">
+          <span class="eyebrow-label">Score global</span>
+          <div class="s4-score-num">
+            <span class="num">72</span>
+            <span class="out">/ 100 · niveau intermédiaire</span>
+          </div>
+          <div class="s4-score-text">Tu as su maintenir le lien dans un échange tendu. La conversation s'est conclue sur un engagement concret de Marc — un résultat solide. Travaille la précision factuelle au moment d'introduire les observations.</div>
+        </div>
+
+        <div class="s4-skill-card">
+          <span class="eyebrow-label" style="display: block; margin-bottom: 14px;">Profil par compétence</span>
+          <div class="skill-row">
+            <div class="skill-row-meta"><span>Gestion émotionnelle</span><span class="skill-num green">88</span></div>
+            <div class="skill-bar"><div class="bar-fill green" style="width: 88%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-row-meta"><span>Écoute active</span><span class="skill-num green">81</span></div>
+            <div class="skill-bar"><div class="bar-fill green" style="width: 81%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-row-meta"><span>Co-construction</span><span class="skill-num amber">68</span></div>
+            <div class="skill-bar"><div class="bar-fill amber" style="width: 68%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-row-meta"><span>Reformulation</span><span class="skill-num amber">62</span></div>
+            <div class="skill-bar"><div class="bar-fill amber" style="width: 62%;"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-row-meta"><span>Ancrage factuel</span><span class="skill-num red">54</span></div>
+            <div class="skill-bar"><div class="bar-fill red" style="width: 54%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-card">
+        <span class="eyebrow-label">Trajectoire de la conversation</span>
+        <div class="timeline-track">
+          <div class="timeline-line"></div>
+
+          <div class="timeline-event" style="left: 8%;">
+            <div class="dot green"></div>
+            <div class="time">00:42</div>
+          </div>
+
+          <div class="timeline-event" style="left: 22%;">
+            <div class="dot green"></div>
+            <div class="label green">Accueil émotion</div>
+            <div class="time">04:18</div>
+          </div>
+
+          <div class="timeline-event" style="left: 38%;">
+            <div class="dot amber"></div>
+            <div class="label amber">Faits flous</div>
+            <div class="time">07:42</div>
+          </div>
+
+          <div class="timeline-event" style="left: 56%;">
+            <div class="dot red"></div>
+            <div class="label red">Émotion escamotée</div>
+            <div class="time">11:05</div>
+          </div>
+
+          <div class="timeline-event" style="left: 78%;">
+            <div class="dot green"></div>
+            <div class="label green">Engagement obtenu</div>
+            <div class="time">13:48</div>
+          </div>
+
+          <div class="timeline-event" style="left: 94%;">
+            <div class="dot neutral"></div>
+            <div class="time">14:22</div>
+          </div>
+        </div>
+        <div class="timeline-legend">
+          <span><span class="legend-dot" style="background: var(--green);"></span>Bon réflexe</span>
+          <span><span class="legend-dot" style="background: var(--amber);"></span>Occasion manquée</span>
+          <span><span class="legend-dot" style="background: var(--red);"></span>Glissement</span>
+        </div>
+      </div>
+
+      <div class="blindspots">
+        <span class="eyebrow-label">Angles morts détectés</span>
+        <div class="blindspots-text">Trois éléments importants sont passés sans que tu les saisisses pendant la conversation :</div>
+        <ul class="blindspots-list">
+          <li>À 06:14, Marc a mentionné « ces temps-ci, je dors mal » — un signal de détresse personnelle non repris.</li>
+          <li>À 09:52, il a employé deux fois le mot « injuste » — une croyance centrale qui méritait d'être explorée.</li>
+          <li>À 12:30, son ton s'est radouci sensiblement — c'était l'ouverture parfaite pour la co-construction.</li>
+        </ul>
+      </div>
+
+      <span class="eyebrow-label" style="display: block; margin-bottom: 12px;">Moments-clés annotés</span>
+
+      <div class="moment-card">
+        <div class="moment-meta">
+          <span class="pill pill-success">Bon réflexe</span>
+          <span class="moment-meta-time">04:18 · Gestion émotionnelle</span>
+        </div>
+        <div class="moment-quote green">« J'entends que c'est lourd en ce moment. Je vais te partager des observations factuelles, et j'aimerais qu'on regarde ça ensemble. »</div>
+        <div class="moment-text">Tu as accueilli son émotion sans la nier ni la sur-investir, puis recentré la conversation. C'est exactement le mouvement attendu à ce moment.</div>
+      </div>
+
+      <div class="moment-card">
+        <div class="moment-meta">
+          <span class="pill pill-warning">Occasion manquée</span>
+          <span class="moment-meta-time">07:42 · Ancrage factuel</span>
+        </div>
+        <div class="moment-quote amber">« Tes dossiers traînent depuis un moment et ça commence à devenir gênant pour l'équipe. »</div>
+        <div class="moment-text">« Traînent », « gênant » — formulations subjectives qui invitent la défensive. Tu disposais de faits précis (3 livrables, 2 absences) qui auraient été plus difficiles à contester.</div>
+        <div class="moment-suggestion">
+          <span class="eyebrow-label">Reformulation suggérée</span>
+          <div class="moment-suggestion-text">« Sur les 4 derniers mois, j'ai constaté 3 livrables remis en retard et 2 absences sans préavis. C'est de ça que je voudrais qu'on parle. »</div>
+        </div>
+      </div>
+
+      <div class="moment-card">
+        <div class="moment-meta">
+          <span class="pill pill-danger">Glissement</span>
+          <span class="moment-meta-time">11:05 · Reformulation</span>
+        </div>
+        <div class="moment-quote red">« OK, donc tu me dis que c'est compliqué… bon, alors comment on règle ça ? »</div>
+        <div class="moment-text">Tu as escamoté un moment important : Marc venait d'évoquer la santé de son père. Une reformulation aurait validé qu'il est entendu, avant de pivoter vers la solution.</div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary">Refaire le scénario</button>
+        <button class="btn">Voir le transcript complet</button>
+        <button class="btn">Ajouter à mon journal</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>Dialogue · Prototype non fonctionnel</p>
+  <p>Maquettes destinées à supporter la discussion stratégique avec les parties prenantes</p>
+</footer>
+
+<script>
+  // Smooth scroll on TOC links
+  document.querySelectorAll('.toc-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        const yOffset = -80;
+        const y = target.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
